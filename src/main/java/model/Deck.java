@@ -1,0 +1,45 @@
+package model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Deck {
+
+    private final List<Card> cards = new ArrayList<>();
+
+    public Deck() {
+
+        for (Suit suit : Suit.values()) {
+            for (Rank rank : Rank.values()) {
+                Card card = new Card(suit, rank);
+
+                cards.add(card);
+            }
+        }
+    }
+
+    /**
+     * Возвращает количество карт в колоде.
+     *
+     * @return количество карт в колоде
+     */
+    public int size() {
+        return cards.size();
+    }
+
+    /**
+     * Возвращает верхнюю карту, удаляя ее из колоды.
+     *
+     * @return верхнюю карту
+     */
+    public Card takeTopCard() {
+
+        if (cards.isEmpty()) {
+            throw new IllegalStateException("Колода пуста");
+        }
+
+        Card topCard = cards.remove(cards.size() - 1);
+
+        return topCard;
+    }
+}
