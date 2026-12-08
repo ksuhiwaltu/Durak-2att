@@ -1,0 +1,90 @@
+package mechanics;
+
+import model.*;
+
+import java.util.List;
+import java.util.Random;
+
+public class GameInitializer {
+
+    private final Random random;
+
+    public GameInitializer(Random random) {
+        if (random == null) {
+            throw new IllegalArgumentException("Генератор случайных чисел не может быть null");
+        }
+        this.random = random;
+    }
+
+    /**
+     * Проверяет количество игроков
+     *
+     * @param players список игроков для проверки
+     */
+    public void validatePlayersCount(List<Player> players) {
+        if (players == null) {
+            throw new IllegalArgumentException("Список игроков не может быть null");
+        }
+
+        int countPlayers = players.size();
+
+        if (countPlayers < 2 || countPlayers > 6) {
+            throw new IllegalArgumentException("Неверное количество игроков");
+        }
+    }
+
+    /**
+     * Возвращает новую колоду с перемешанными картами
+     *
+     * @return новая перемешанная колода
+     */
+    public Deck newDeck() {
+        Deck deck = new Deck();
+        deck.shuffle(random);
+
+        return deck;
+    }
+
+    /**
+     * Раздает карты игрокам по 6 штук
+     *
+     * @param players список игроков, которым раздаются карты
+     * @param deck общая колода, из которой берутся карты
+     */
+    public void dealCards(List<Player> players, Deck deck) {
+
+        for (int i = 0; i < 6; i++) {
+            for (Player player : players) {
+                player.addCard(deck.takeTopCard());
+            }
+        }
+    }
+
+    /**
+     * Определяет козырную масть по верхней карте колоды
+     *
+     * @param deck колода карт
+     * @return козырная масть
+     */
+    public Suit determineTrumpSuit(Deck deck) {
+        Card trumpCard = deck.peekBottomCard();
+        return trumpCard.suit();
+    }
+
+    /**
+     * Подготавливает новую игру
+     *
+     * @param players список игроков
+     * @return начальное состояние подготовленной игры
+     */
+    public GameState initialize(List<Player> players) {
+        validatePlayersCount(players);
+
+        Deck deck = newDeck();
+        Suit trumpSuit = determineTrumpSuit(deck);
+
+        dealCards(players, deck);
+
+        return new GameState(players, deck, trumpSuit);
+    }
+}
