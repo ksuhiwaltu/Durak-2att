@@ -54,4 +54,17 @@ public class Deck {
     public void shuffle(Random random) {
         Collections.shuffle(cards, random);
     }
+
+    /**
+     * Возвращает верхнюю карту колоды без удаления
+     *
+     * @return верхнаяя карта колоды
+     */
+    public Card peekTopCard() {
+        if (cards.isEmpty()) {
+            throw new IllegalStateException("Колода пуста");
+        }
+
+        return cards.get(cards.size() - 1);
+    }
 }
