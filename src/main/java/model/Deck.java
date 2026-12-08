@@ -67,4 +67,17 @@ public class Deck {
 
         return cards.get(cards.size() - 1);
     }
+
+    /**
+     * Возвращает нижнюю карту колоды, не удаляя её
+     *
+     * @return нижняя карта колоды
+     */
+    public Card peekBottomCard() {
+        if (cards.isEmpty()) {
+            throw new IllegalStateException("Колода пуста");
+        }
+
+        return cards.get(0);
+    }
 }
