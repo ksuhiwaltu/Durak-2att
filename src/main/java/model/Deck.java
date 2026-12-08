@@ -1,7 +1,10 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Collections;
+import java.util.Random;
 
 public class Deck {
 
@@ -41,5 +44,14 @@ public class Deck {
         Card topCard = cards.remove(cards.size() - 1);
 
         return topCard;
+    }
+
+    /**
+     * Перемешивает карты в колоде
+     *
+     * @param random генератор случайных чисел для перемешивания
+     */
+    public void shuffle(Random random) {
+        Collections.shuffle(cards, random);
     }
 }
