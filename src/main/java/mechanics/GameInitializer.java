@@ -61,7 +61,7 @@ public class GameInitializer {
     }
 
     /**
-     * Определяет козырную масть по верхней карте колоды
+     * Определяет козырную масть по нижней карте колоды
      *
      * @param deck колода карт
      * @return козырная масть
@@ -86,5 +86,29 @@ public class GameInitializer {
         dealCards(players, deck);
 
         return new GameState(players, deck, trumpSuit);
+    }
+
+    /**
+     * Определяет первого атакующего и возвращает его индекс
+     *
+     * @param players все игроки
+     * @param trumpSuit козырная масть
+     * @return индекс первого атакующего
+     */
+    public int determineFirstAttacker(List<Player> players, Suit trumpSuit) {
+
+        int firstAttackerIndex = 0;
+        int minTrumpValue = Integer.MAX_VALUE;
+
+        for (int i = 0; i < players.size(); i++) {
+            for (Card card : players.get(i).getHand()) {
+
+                if (card.suit() == trumpSuit && (card.rank().getValue() < minTrumpValue)) {
+                    minTrumpValue = card.rank().getValue();
+                    firstAttackerIndex = i;
+                }
+            }
+        }
+        return firstAttackerIndex;
     }
 }
