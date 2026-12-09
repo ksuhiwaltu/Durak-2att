@@ -8,13 +8,19 @@ public class GameState {
     private final List<Player> players;
     private final Deck deck;
     private final Suit trumpSuit;
-    private final List<Card> tableCards;
+    private final List<Attack> attacks;
+    private final List<Card> discardPile;
+    private int attackerIndex;
+    private int defenderIndex;
 
-    public GameState(List<Player> players, Deck deck, Suit trumpSuit) {
+    public GameState(List<Player> players, Deck deck, Suit trumpSuit, int attackerIndex, int defenderIndex) {
         this.players = new ArrayList<>(players);
         this.deck = deck;
         this.trumpSuit = trumpSuit;
-        this.tableCards = new ArrayList<>();
+        this.attacks = new ArrayList<>();
+        this.discardPile = new ArrayList<>();
+        this.attackerIndex = attackerIndex;
+        this.defenderIndex = defenderIndex;
     }
 
     /**
@@ -49,7 +55,64 @@ public class GameState {
      *
      * @return список карт на столе
      */
-    public List<Card> getTableCards() {
-        return List.copyOf(tableCards);
+    public List<Attack> getAttacks() {
+        return List.copyOf(attacks);
+    }
+
+    /**
+     * Возвращает список сброшенных карт
+     *
+     * @return копия списка сброшенных карт
+     */
+    public List<Card> getDiscardPile() {
+        return List.copyOf(discardPile);
+    }
+
+    /**
+     * Возвращает индекс атакующего игрока
+     *
+     * @return индекс атакующего игрока
+     */
+    public int getAttackerIndex() {
+        return attackerIndex;
+    }
+
+    /**
+     * Возвращает индекс защищающегося игрока
+     *
+     * @return индекс защищающегося игрока
+     */
+    public int getDefenderIndex() {
+        return defenderIndex;
+    }
+
+    /**
+     * Добавляет новую атаку на стол
+     *
+     * @param attack новая атака
+     */
+    public void addAttack(Attack attack) {
+        attacks.add(attack);
+    }
+
+    /**
+     * Очищает список атак на столе
+     */
+    public void clearAttacks() {
+        attacks.clear();
+    }
+
+    /**
+     * Перемещает все карты со стола в сброс
+     */
+    public void discardAttacks() {
+        for (Attack attack : attacks) {
+            discardPile.add(attack.getAttackingCard());
+
+            if (attack.isDefended()) {
+                discardPile.add(attack.getDefendingCard());
+            }
+        }
+        clearAttacks();
     }
 }
