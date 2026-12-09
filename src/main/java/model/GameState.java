@@ -78,12 +78,30 @@ public class GameState {
     }
 
     /**
+     * Устанавливает атакующего
+     *
+     * @param attackerIndex индекс атакующего
+     */
+    public void setAttackerIndex(int attackerIndex) {
+        this.attackerIndex = attackerIndex;
+    }
+
+    /**
      * Возвращает индекс защищающегося игрока
      *
      * @return индекс защищающегося игрока
      */
     public int getDefenderIndex() {
         return defenderIndex;
+    }
+
+    /**
+     * Устанавливает индекс защищающегося игрока
+     *
+     * @param defenderIndex индекс защищающегося игрока
+     */
+    public void setDefenderIndex(int defenderIndex) {
+        this.defenderIndex = defenderIndex;
     }
 
     /**
