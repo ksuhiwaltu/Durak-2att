@@ -4,6 +4,7 @@ import model.Attack;
 import model.Card;
 import model.GameState;
 import model.Player;
+import java.util.List;
 
 public class Game {
 
@@ -24,6 +25,10 @@ public class Game {
         }
 
         return false;
+    }
+
+    private int nextPlayerIndex(int currentIndex) {
+        return (currentIndex + 1) % state.getPlayers().size();
     }
 
     /**
@@ -104,4 +109,48 @@ public class Game {
 
         state.discardAttacks();
     }
+
+    public void drawCards() {
+
+        List<Player> players = state.getPlayers();
+        int startIndex = state.getAttackerIndex();
+
+        for (int i = 0; i < players.size(); i++) {
+            int playerIndex = (startIndex + i) % players.size();
+            Player player = players.get(playerIndex);
+
+             int missingCards = 6 - player.getHand().size();
+
+            while (missingCards > 0 && state.getDeck().size() > 0) {
+
+                player.addCard(state.getDeck().takeTopCard());
+                missingCards -= 1;
+            }
+        }
+    }
+
+    /**
+     * Устанавливает нового атакующего и защищающегося после раунда
+     *
+     * @param defenderTookCards true, если защитник забрал карты
+     *                          false, если отбился
+     */
+    public void updateRoles(boolean defenderTookCards) {
+
+        int currentIndex = state.getDefenderIndex();
+        int nextPlayer = nextPlayerIndex(currentIndex);
+
+        if (!defenderTookCards) {
+
+            state.setAttackerIndex(currentIndex);
+            state.setDefenderIndex(nextPlayer);
+
+        } else {
+
+            state.setAttackerIndex(nextPlayer);
+            state.setDefenderIndex(nextPlayerIndex(nextPlayer));
+        }
+    }
+
+
 }
