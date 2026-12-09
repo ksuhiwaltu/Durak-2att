@@ -9,26 +9,13 @@ import java.util.List;
 public class Game {
 
     private final GameState state;
+    private final TurnManager turnManager;
+    private final MoveValidator moveValidator;
 
     public Game(GameState state) {
         this.state = state;
-    }
-
-    private boolean canBeat(Card attackingCard, Card defendingCard) {
-
-        if (attackingCard.suit() == defendingCard.suit()) {
-            return defendingCard.rank().getValue() > attackingCard.rank().getValue();
-        }
-
-        if (defendingCard.suit() == state.getTrumpSuit() && attackingCard.suit() != state.getTrumpSuit()) {
-            return true;
-        }
-
-        return false;
-    }
-
-    private int nextPlayerIndex(int currentIndex) {
-        return (currentIndex + 1) % state.getPlayers().size();
+        this.turnManager = new TurnManager(state);
+        this.moveValidator  = new MoveValidator(state);
     }
 
     /**
@@ -39,7 +26,7 @@ public class Game {
     public void attack(Card card) {
         Player attacker = state.getPlayers().get(state.getAttackerIndex());
 
-        if (!attacker.getHand().contains(card)) {
+        if (!moveValidator.hasCard(attacker, card)) {
             throw new IllegalArgumentException("У игрока нет такой карты");
         }
 
@@ -70,11 +57,11 @@ public class Game {
             throw new IllegalArgumentException("Нет атаки, которую нужно отбить");
         }
 
-        if (!defender.getHand().contains(card)) {
+        if (!moveValidator.hasCard(defender, card)) {
             throw new IllegalArgumentException("У игрока нет такой карты");
         }
 
-        if (!canBeat(targetAttack.getAttackingCard(), card)) {
+        if (!moveValidator.canBeat(targetAttack.getAttackingCard(), card)) {
             throw new IllegalArgumentException("Этой картой нельзя отбиться");
         }
 
@@ -133,29 +120,6 @@ public class Game {
     }
 
     /**
-     * Устанавливает нового атакующего и защищающегося после раунда
-     *
-     * @param defenderTookCards true, если защитник забрал карты
-     *                          false, если отбился
-     */
-    public void updateRoles(boolean defenderTookCards) {
-
-        int currentIndex = state.getDefenderIndex();
-        int nextPlayer = nextPlayerIndex(currentIndex);
-
-        if (!defenderTookCards) {
-
-            state.setAttackerIndex(currentIndex);
-            state.setDefenderIndex(nextPlayer);
-
-        } else {
-
-            state.setAttackerIndex(nextPlayer);
-            state.setDefenderIndex(nextPlayerIndex(nextPlayer));
-        }
-    }
-
-    /**
      * Завершает раунд, определяя куда отправляются карты,
      * раздает недостающие карты и обновляет роли.
      *
@@ -175,7 +139,7 @@ public class Game {
         }
 
         drawCards();
-        updateRoles(defenderTookCards);
+        turnManager.updateRoles(defenderTookCards);
     }
 
     /**
