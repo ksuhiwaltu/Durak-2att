@@ -133,4 +133,23 @@ public class GameState {
         }
         clearAttacks();
     }
+
+    /**
+     * Перемещает все карты со стола в руку защищающегося игрока
+     * После переноса очищает список атак
+     */
+    public void takeAttacksByDefender() {
+
+        Player defender = players.get(defenderIndex);
+
+        for (Attack attack : attacks) {
+            defender.addCard(attack.getAttackingCard());
+
+            if (attack.isDefended()) {
+                defender.addCard(attack.getDefendingCard());
+            }
+        }
+
+        clearAttacks();
+    }
 }

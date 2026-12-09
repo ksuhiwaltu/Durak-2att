@@ -110,6 +110,9 @@ public class Game {
         state.discardAttacks();
     }
 
+    /**
+     * Добавляет каждому игроку недостающие карты
+     */
     public void drawCards() {
 
         List<Player> players = state.getPlayers();
@@ -152,5 +155,36 @@ public class Game {
         }
     }
 
+    /**
+     * Завершает раунд, определяя куда отправляются карты,
+     * раздает недостающие карты и обновляет роли.
+     *
+     * @param defenderTookCards true, если игрок забирает карты
+     *                          false, если отбивает
+     */
+    public void completeRound(boolean defenderTookCards) {
 
+        if (!defenderTookCards && !allAttacksDefended()) {
+            throw new IllegalStateException("Не все атаки отбиты");
+        }
+
+        if (defenderTookCards) {
+            state.takeAttacksByDefender();
+        } else {
+            state.discardAttacks();
+        }
+
+        drawCards();
+        updateRoles(defenderTookCards);
+    }
+
+    /**
+     * Проверяет, выбыл ли игрок из игры
+     *
+     * @param player игрок для проверки
+     * @return true, когда колода и рука игрока пусты
+     */
+    public boolean isPlayerOut(Player player) {
+        return state.getDeck().size() == 0 && player.getHand().isEmpty();
+    }
 }
