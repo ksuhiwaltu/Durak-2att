@@ -85,7 +85,10 @@ public class GameInitializer {
 
         dealCards(players, deck);
 
-        return new GameState(players, deck, trumpSuit);
+        int attackerIndex = determineFirstAttacker(players, trumpSuit);
+        int defenderIndex = (attackerIndex + 1) % players.size();
+
+        return new GameState(players, deck, trumpSuit, attackerIndex, defenderIndex);
     }
 
     /**
