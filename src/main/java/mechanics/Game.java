@@ -11,11 +11,13 @@ public class Game {
     private final GameState state;
     private final TurnManager turnManager;
     private final MoveValidator moveValidator;
+    private final GameFinisher gameFinisher;
 
     public Game(GameState state) {
         this.state = state;
         this.turnManager = new TurnManager(state);
         this.moveValidator  = new MoveValidator(state);
+        this.gameFinisher = new GameFinisher(state);
     }
 
     /**
@@ -113,17 +115,6 @@ public class Game {
     }
 
     /**
-     * Завершение раунда
-     */
-    public void finishRound() {
-        if (!allAttacksDefended()) {
-            throw new IllegalArgumentException("Не все атаки отбиты");
-        }
-
-        state.discardAttacks();
-    }
-
-    /**
      * Добавляет каждому игроку недостающие карты
      */
     public void drawCards() {
@@ -175,9 +166,27 @@ public class Game {
      * Проверяет, выбыл ли игрок из игры
      *
      * @param player игрок для проверки
-     * @return true, когда колода и рука игрока пусты
+     * @return true, если игрок выбыл
      */
     public boolean isPlayerOut(Player player) {
-        return state.getDeck().size() == 0 && player.getHand().isEmpty();
+        return gameFinisher.isPlayerOut(player);
+    }
+
+    /**
+     * Проверяет, закончилась ли игра
+     *
+     * @return true, если игра закончилась
+     */
+    public boolean isGameOver() {
+        return gameFinisher.isGameOver();
+    }
+
+    /**
+     * Возвращает проигравшего игрока
+     *
+     * @return проигравший игрок
+     */
+    public Player getLoser() {
+        return gameFinisher.getLoser();
     }
 }
