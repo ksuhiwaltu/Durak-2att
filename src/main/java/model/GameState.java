@@ -12,8 +12,9 @@ public class GameState {
     private final List<Card> discardPile;
     private int attackerIndex;
     private int defenderIndex;
+    private int maxAttacks;
 
-    public GameState(List<Player> players, Deck deck, Suit trumpSuit, int attackerIndex, int defenderIndex) {
+    public GameState(List<Player> players, Deck deck, Suit trumpSuit, int attackerIndex, int defenderIndex, int maxAttacks) {
         this.players = new ArrayList<>(players);
         this.deck = deck;
         this.trumpSuit = trumpSuit;
@@ -21,6 +22,7 @@ public class GameState {
         this.discardPile = new ArrayList<>();
         this.attackerIndex = attackerIndex;
         this.defenderIndex = defenderIndex;
+        this.maxAttacks = maxAttacks;
     }
 
     /**
@@ -102,6 +104,24 @@ public class GameState {
      */
     public void setDefenderIndex(int defenderIndex) {
         this.defenderIndex = defenderIndex;
+    }
+
+    /**
+     * Возвращает максимальное количество атак в текущем раунде
+     *
+     * @return максимальное количество атак
+     */
+    public int getMaxAttacks() {
+        return maxAttacks;
+    }
+
+    /**
+     * Устанавливает максимальное количество атак в текущем раунде
+     *
+     * @param maxAttacks максимальное количество атак
+     */
+    public void setMaxAttacks(int maxAttacks) {
+        this.maxAttacks = maxAttacks;
     }
 
     /**

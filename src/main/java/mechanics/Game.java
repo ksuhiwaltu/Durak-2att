@@ -71,6 +71,32 @@ public class Game {
     }
 
     /**
+     * Позволяет подкинуть карту на стол
+     *
+     * @param card карту, которую хотят подкинуть
+     */
+    public void throwCard(Card card) {
+        Player attacker = state.getPlayers().get(state.getAttackerIndex());
+
+        if (!moveValidator.hasCard(attacker, card)) {
+            throw new IllegalArgumentException("У игрока нет такой карты");
+        }
+
+        if (!moveValidator.canThrowCard(card, state.getAttacks())) {
+            throw new IllegalArgumentException("Нельзя подкинуть карту такого достоинства");
+        }
+
+        if (state.getAttacks().size() >= state.getMaxAttacks()) {
+            throw new IllegalArgumentException("Достигнуто максимальное количество атак");
+        }
+
+        attacker.removeCard(card);
+
+        Attack attack = new Attack(card);
+        state.addAttack(attack);
+    }
+
+    /**
      * Проверяет, все ли атаки были отбиты
      *
      * @return true, если все атаки отбиты
@@ -140,6 +166,9 @@ public class Game {
 
         drawCards();
         turnManager.updateRoles(defenderTookCards);
+
+        Player defender = state.getPlayers().get(state.getDefenderIndex());
+        state.setMaxAttacks(defender.getHand().size());
     }
 
     /**

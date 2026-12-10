@@ -87,8 +87,9 @@ public class GameInitializer {
 
         int attackerIndex = determineFirstAttacker(players, trumpSuit);
         int defenderIndex = (attackerIndex + 1) % players.size();
+        int maxAttacks = players.get(defenderIndex).getHand().size();
 
-        return new GameState(players, deck, trumpSuit, attackerIndex, defenderIndex);
+        return new GameState(players, deck, trumpSuit, attackerIndex, defenderIndex, maxAttacks);
     }
 
     /**

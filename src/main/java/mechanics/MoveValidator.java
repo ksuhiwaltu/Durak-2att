@@ -1,8 +1,11 @@
 package mechanics;
 
+import model.Attack;
 import model.Card;
 import model.GameState;
 import model.Player;
+
+import java.util.List;
 
 public class MoveValidator {
 
@@ -42,5 +45,25 @@ public class MoveValidator {
      */
     public boolean hasCard(Player player, Card card) {
         return player.getHand().contains(card);
+    }
+
+    /**
+     * Проверяет, можно ли подкинуть карту на стол
+     *
+     * @param card карта, которую хотят подкинуть
+     * @param attacks список атак на столе
+     * @return true, если карту можно подкинуть, иначе false
+     */
+    public boolean canThrowCard(Card card, List<Attack> attacks) {
+        for (Attack attack : attacks) {
+            if (card.rank().equals(attack.getAttackingCard().rank())) {
+                return true;
+            }
+
+            if (attack.getDefendingCard() != null && card.rank().equals(attack.getDefendingCard().rank())) {
+                return true;
+            }
+        }
+        return false;
     }
 }
