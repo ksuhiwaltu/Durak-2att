@@ -4,6 +4,8 @@ import model.Attack;
 import model.Card;
 import model.GameState;
 import model.Player;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class Game {
@@ -12,6 +14,7 @@ public class Game {
     private final TurnManager turnManager;
     private final MoveValidator moveValidator;
     private final GameFinisher gameFinisher;
+    private final List<GameEvent> events;
 
     public Game(GameState state) {
 
@@ -23,6 +26,7 @@ public class Game {
         this.turnManager = new TurnManager(state);
         this.moveValidator  = new MoveValidator(state);
         this.gameFinisher = new GameFinisher(state);
+        this.events = new ArrayList<>();
     }
 
     private void checkGameNotOver() {
@@ -57,6 +61,8 @@ public class Game {
 
         Attack attack = new Attack(card);
         state.addAttack(attack);
+
+        events.add(new GameEvent(GameEventType.ATTACK, attacker, card));
     }
 
     /**
@@ -98,6 +104,8 @@ public class Game {
         targetAttack.setDefendingCard(card);
 
         defender.removeCard(card);
+
+        events.add(new GameEvent(GameEventType.DEFEND, defender, card));
     }
 
     /**
@@ -144,6 +152,8 @@ public class Game {
 
         player.removeCard(card);
         state.addAttack(new Attack(card));
+
+        events.add(new GameEvent(GameEventType.THROW_CARD, player, card));
     }
 
     /**
@@ -198,6 +208,8 @@ public class Game {
         state.setMaxAttacks(nextDefender.getHand().size());
 
         state.setTransferred(true);
+
+        events.add(new GameEvent(GameEventType.TRANSFER, defender, card));
     }
 
     /**
@@ -261,10 +273,14 @@ public class Game {
             throw new IllegalStateException("Не все атаки отбиты");
         }
 
+        Player defender = state.getPlayers().get(state.getDefenderIndex());
+
         if (defenderTookCards) {
             state.takeAttacksByDefender();
+            events.add(new GameEvent(GameEventType.ROUND_TAKEN, defender, null));
         } else {
             state.discardAttacks();
+            events.add(new GameEvent(GameEventType.ROUND_DISCARDED, defender, null));
         }
 
         turnManager.updateRoles(defenderTookCards);
@@ -272,12 +288,21 @@ public class Game {
 
         drawCards();
 
+        for (Player player : state.getPlayers()) {
+
+            if (gameFinisher.isPlayerOut(player) && events.stream().noneMatch(event -> event.getType() == GameEventType.PLAYER_OUT && event.getPlayer() == player)) {
+                events.add(new GameEvent(GameEventType.PLAYER_OUT, player, null));
+            }
+        }
+
         if (gameFinisher.isGameOver()) {
+            Player loser = state.getPlayers().stream().filter(player -> !player.getHand().isEmpty()).findFirst().orElse(null);
+
+            events.add(new GameEvent(GameEventType.GAME_OVER, loser, null));
             return;
         }
 
-        Player defender = state.getPlayers().get(state.getDefenderIndex());
-        state.setMaxAttacks(defender.getHand().size());
+        state.setMaxAttacks(state.getPlayers().get(state.getDefenderIndex()).getHand().size());
     }
 
     /**
@@ -306,5 +331,14 @@ public class Game {
      */
     public Player getLoser() {
         return gameFinisher.getLoser();
+    }
+
+    /**
+     * Возвращает список накопленных игровых событий
+     *
+     * @return копия списка событий
+     */
+    public List<GameEvent> getEvents() {
+        return List.copyOf(events);
     }
 }
