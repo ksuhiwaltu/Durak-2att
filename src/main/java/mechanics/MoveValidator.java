@@ -7,6 +7,10 @@ import model.Player;
 
 import java.util.List;
 
+/**
+ * Проверяет допустимость игровых действий: защиты, подкидывания
+ * и перевода карт.
+ */
 public class MoveValidator {
 
     private final GameState state;

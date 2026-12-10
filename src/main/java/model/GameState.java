@@ -3,6 +3,10 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Хранит текущее состояние игры: игроков, колоду, козырную масть,
+ * карты на столе, сброшенные карты и текущие роли игроков
+ */
 public class GameState {
 
     private final List<Player> players;
@@ -239,6 +243,12 @@ public class GameState {
         clearAttacks();
     }
 
+    /**
+     * Одновременно устанавливает индексы атакующего и защищающегося игроков
+     *
+     * @param attackerIndex индекс атакующего игрока
+     * @param defenderIndex индекс защищающегося игрока
+     */
     public void setRoles(int attackerIndex, int defenderIndex) {
 
         if (attackerIndex < 0 || attackerIndex >= players.size()

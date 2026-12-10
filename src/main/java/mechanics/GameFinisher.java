@@ -5,6 +5,10 @@ import model.Player;
 
 import java.util.List;
 
+/**
+ * Определяет условия завершения игры и выбытия игроков,
+ * а также позволяет определить проигравшего
+ */
 public class GameFinisher {
 
     private final GameState state;

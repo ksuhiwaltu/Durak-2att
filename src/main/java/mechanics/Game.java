@@ -8,6 +8,10 @@ import model.Player;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Управляет игровым процессом: выполняет ходы игроков,
+ * проверяет допустимость действий и формирует игровые события.
+ */
 public class Game {
 
     private final GameState state;

@@ -1,5 +1,8 @@
 package mechanics;
 
+/**
+ * Перечисляет типы событий, которые могут происходить во время игры.
+ */
 public enum GameEventType {
     ATTACK,
     DEFEND,

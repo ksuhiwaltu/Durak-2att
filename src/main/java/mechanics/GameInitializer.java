@@ -5,6 +5,10 @@ import model.*;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Подготавливает новую игру: создаёт и перемешивает колоду,
+ * раздаёт карты и определяет начальные роли игроков.
+ */
 public class GameInitializer {
 
     private final Random random;
@@ -114,8 +118,8 @@ public class GameInitializer {
      */
     public int determineFirstAttacker(List<Player> players, Suit trumpSuit) {
 
-        if (players == null || trumpSuit == null) {
-            throw new IllegalArgumentException("Игроки и козырная масть не могут быть null");
+        if (players == null || players.isEmpty() || trumpSuit == null) {
+            throw new IllegalArgumentException("Некорректный список игроков или козырная масть");
         }
 
         int firstAttackerIndex = 0;

@@ -5,6 +5,10 @@ import model.Player;
 
 import java.util.List;
 
+/**
+ * Управляет очередностью ходов и сменой ролей игроков
+ * между раундами.
+ */
 public class TurnManager {
 
     private final GameState state;
