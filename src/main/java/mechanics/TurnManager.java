@@ -10,6 +10,7 @@ public class TurnManager {
     private final GameState state;
     private final GameFinisher gameFinisher;
 
+
     public TurnManager(GameState state) {
         this.state = state;
         this.gameFinisher = new GameFinisher(state);
@@ -51,12 +52,10 @@ public class TurnManager {
         int nextPlayer = nextPlayerIndex(currentIndex);
 
         if (!defenderTookCards && !gameFinisher.isPlayerOut(state.getPlayers().get(currentIndex))) {
-            state.setAttackerIndex(currentIndex);
-            state.setDefenderIndex(nextPlayer);
+            state.setRoles(currentIndex, nextPlayer);
 
         } else {
-            state.setAttackerIndex(nextPlayer);
-            state.setDefenderIndex(nextPlayerIndex(nextPlayer));
+            state.setRoles(nextPlayer, nextPlayerIndex(nextPlayer));
         }
     }
 }

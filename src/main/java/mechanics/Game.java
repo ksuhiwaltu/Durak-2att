@@ -259,8 +259,6 @@ public class Game {
      */
     public void completeRound(boolean defenderTookCards) {
 
-        checkGameNotOver();
-
         if (state.getAttacks().isEmpty()) {
             throw new IllegalStateException("На столе нет карт для завершения раунда");
         }

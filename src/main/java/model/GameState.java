@@ -238,4 +238,19 @@ public class GameState {
 
         clearAttacks();
     }
+
+    public void setRoles(int attackerIndex, int defenderIndex) {
+
+        if (attackerIndex < 0 || attackerIndex >= players.size()
+                || defenderIndex < 0 || defenderIndex >= players.size()) {
+            throw new IllegalArgumentException("Некорректный индекс игрока");
+        }
+
+        if (attackerIndex == defenderIndex) {
+            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
+        }
+
+        this.attackerIndex = attackerIndex;
+        this.defenderIndex = defenderIndex;
+    }
 }
