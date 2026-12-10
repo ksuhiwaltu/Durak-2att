@@ -11,8 +11,17 @@ import model.Player;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Запускает консольную симуляцию игры в дурака
+ * с использованием ботов.
+ */
 public class Main {
 
+    /**
+     * Создаёт игроков, инициализирует игру и запускает симуляцию.
+     *
+     * @param args аргументы командной строки
+     */
     public static void main(String[] args) {
 
         List<Player> players = List.of(new Player("Игрок 1", List.of()), new Player("Игрок 2", List.of()));

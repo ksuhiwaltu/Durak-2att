@@ -5,8 +5,16 @@ import mechanics.GameEventType;
 
 import java.util.List;
 
+/**
+ * Выводит в консоль журнал событий игровой партии
+ */
 public class GameLogPrinter {
 
+    /**
+     * Выводит сообщения о произошедших игровых событиях
+     *
+     * @param events список игровых событий
+     */
     public void printEvents(List<GameEvent> events) {
 
         if (events == null) {
