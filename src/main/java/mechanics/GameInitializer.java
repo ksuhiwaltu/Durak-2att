@@ -31,6 +31,10 @@ public class GameInitializer {
         if (countPlayers < 2 || countPlayers > 6) {
             throw new IllegalArgumentException("Неверное количество игроков");
         }
+
+        if (players.stream().anyMatch(player -> player == null)) {
+            throw new IllegalArgumentException("Список не должен содержать null");
+        }
     }
 
     /**

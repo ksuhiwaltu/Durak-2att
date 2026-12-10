@@ -3,7 +3,6 @@ package model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Collections;
 import java.util.Random;
 
 public class Deck {
@@ -52,6 +51,11 @@ public class Deck {
      * @param random генератор случайных чисел для перемешивания
      */
     public void shuffle(Random random) {
+
+        if (random == null) {
+            throw new IllegalArgumentException("Генератор случайных чисел не должен быть null");
+        }
+
         Collections.shuffle(cards, random);
     }
 

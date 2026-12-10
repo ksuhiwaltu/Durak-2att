@@ -25,6 +25,10 @@ public class MoveValidator {
      */
     public boolean canBeat(Card attackingCard, Card defendingCard) {
 
+        if (attackingCard == null || defendingCard == null) {
+            return false;
+        }
+
         if (attackingCard.suit() == defendingCard.suit()) {
             return defendingCard.rank().getValue() > attackingCard.rank().getValue();
         }
@@ -44,6 +48,11 @@ public class MoveValidator {
      * @return true, если карта есть в руке игрока
      */
     public boolean hasCard(Player player, Card card) {
+
+        if (player == null || card == null) {
+            return false;
+        }
+
         return player.getHand().contains(card);
     }
 
@@ -55,6 +64,11 @@ public class MoveValidator {
      * @return true, если карту можно подкинуть, иначе false
      */
     public boolean canThrowCard(Card card, List<Attack> attacks) {
+
+        if (card == null || attacks == null || attacks.isEmpty()) {
+            return false;
+        }
+
         for (Attack attack : attacks) {
             if (card.rank().equals(attack.getAttackingCard().rank())) {
                 return true;

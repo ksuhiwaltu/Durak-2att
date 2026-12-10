@@ -14,6 +14,11 @@ public class Game {
     private final GameFinisher gameFinisher;
 
     public Game(GameState state) {
+
+        if (state == null) {
+            throw new IllegalArgumentException("Состояние игры не может быть null");
+        }
+
         this.state = state;
         this.turnManager = new TurnManager(state);
         this.moveValidator  = new MoveValidator(state);
@@ -31,7 +36,16 @@ public class Game {
      * @param card карта, которой атакуют
      */
     public void attack(Card card) {
+
         checkGameNotOver();
+
+        if (card == null) {
+            throw new IllegalArgumentException("Карта не может быть null");
+        }
+
+        if (!state.getAttacks().isEmpty()) {
+            throw new IllegalStateException("На столе уже есть атаки");
+        }
 
         Player attacker = state.getPlayers().get(state.getAttackerIndex());
 
@@ -51,7 +65,12 @@ public class Game {
      * @param card карта, которой отбиваются
      */
     public void defend(Card card) {
+
         checkGameNotOver();
+
+        if (card == null) {
+            throw new IllegalArgumentException("Карта не может быть null");
+        }
 
         Attack targetAttack = null;
 
@@ -82,16 +101,40 @@ public class Game {
     }
 
     /**
-     * Позволяет подкинуть карту на стол
+     * Позволяет игроку подкинуть карту на стол.
      *
-     * @param card карту, которую хотят подкинуть
+     * @param player игрок, который подкидывает карту
+     * @param card карта, которую хотят подкинуть
      */
-    public void throwCard(Card card) {
+    public void throwCard(Player player, Card card) {
+
         checkGameNotOver();
 
-        Player attacker = state.getPlayers().get(state.getAttackerIndex());
+        if (player == null) {
+            throw new IllegalArgumentException("Игрок не может быть null");
+        }
 
-        if (!moveValidator.hasCard(attacker, card)) {
+        if (!state.getPlayers().contains(player)) {
+            throw new IllegalArgumentException("Игрок не участвует в этой игре");
+        }
+
+        if (player == state.getPlayers().get(state.getDefenderIndex())) {
+            throw new IllegalArgumentException("Защитник не может подкидывать карты");
+        }
+
+        if (card == null) {
+            throw new IllegalArgumentException("Карта не может быть null");
+        }
+
+        if (state.getAttacks().isEmpty()) {
+            throw new IllegalStateException("Нет карт, к которым можно подкинуть");
+        }
+
+        if (allAttacksDefended()) {
+            throw new IllegalStateException("Все атаки уже отбиты");
+        }
+
+        if (!moveValidator.hasCard(player, card)) {
             throw new IllegalArgumentException("У игрока нет такой карты");
         }
 
@@ -103,7 +146,7 @@ public class Game {
             throw new IllegalArgumentException("Достигнуто максимальное количество атак");
         }
 
-        attacker.removeCard(card);
+        player.removeCard(card);
 
         Attack attack = new Attack(card);
         state.addAttack(attack);
@@ -155,6 +198,12 @@ public class Game {
      *                          false, если отбивает
      */
     public void completeRound(boolean defenderTookCards) {
+
+        checkGameNotOver();
+
+        if (state.getAttacks().isEmpty()) {
+            throw new IllegalStateException("На столе нет карт для завершения раунда");
+        }
 
         if (!defenderTookCards && !allAttacksDefended()) {
             throw new IllegalStateException("Не все атаки отбиты");
