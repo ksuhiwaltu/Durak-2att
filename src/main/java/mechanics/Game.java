@@ -130,10 +130,6 @@ public class Game {
             throw new IllegalStateException("Нет карт, к которым можно подкинуть");
         }
 
-        if (allAttacksDefended()) {
-            throw new IllegalStateException("Все атаки уже отбиты");
-        }
-
         if (!moveValidator.hasCard(player, card)) {
             throw new IllegalArgumentException("У игрока нет такой карты");
         }
@@ -257,6 +253,10 @@ public class Game {
             throw new IllegalStateException("На столе нет карт для завершения раунда");
         }
 
+        if (defenderTookCards && allAttacksDefended()) {
+            throw new IllegalStateException("Нельзя забрать карты после полного отбоя");
+        }
+
         if (!defenderTookCards && !allAttacksDefended()) {
             throw new IllegalStateException("Не все атаки отбиты");
         }
@@ -267,18 +267,10 @@ public class Game {
             state.discardAttacks();
         }
 
+        turnManager.updateRoles(defenderTookCards);
+        state.setTransferred(false);
+
         drawCards();
-
-        if (state.isTransferred()) {
-            if (defenderTookCards) {
-                turnManager.updateRoles(true);
-            }
-
-            state.setTransferred(false);
-
-        } else {
-            turnManager.updateRoles(defenderTookCards);
-        }
 
         if (gameFinisher.isGameOver()) {
             return;

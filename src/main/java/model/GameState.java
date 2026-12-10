@@ -16,6 +16,23 @@ public class GameState {
     private boolean transferred;
 
     public GameState(List<Player> players, Deck deck, Suit trumpSuit, int attackerIndex, int defenderIndex, int maxAttacks) {
+
+        if (players == null || deck == null || trumpSuit == null) {
+            throw new IllegalArgumentException("Игроки, колода и козырь не могут быть null");
+        }
+
+        if (players.size() < 2 || players.size() > 6 || players.stream().anyMatch(player -> player == null)) {
+            throw new IllegalArgumentException("Некорректный список игроков");
+        }
+
+        if (attackerIndex < 0 || attackerIndex >= players.size() || defenderIndex < 0 || defenderIndex >= players.size() || attackerIndex == defenderIndex) {
+            throw new IllegalArgumentException("Некорректные индексы игроков");
+        }
+
+        if (maxAttacks <= 0) {
+            throw new IllegalArgumentException("Максимальное количество атак должно быть положительным");
+        }
+
         this.players = new ArrayList<>(players);
         this.deck = deck;
         this.trumpSuit = trumpSuit;
@@ -24,6 +41,7 @@ public class GameState {
         this.attackerIndex = attackerIndex;
         this.defenderIndex = defenderIndex;
         this.maxAttacks = maxAttacks;
+
 
     }
 
@@ -87,6 +105,15 @@ public class GameState {
      * @param attackerIndex индекс атакующего
      */
     public void setAttackerIndex(int attackerIndex) {
+
+        if (attackerIndex < 0 || attackerIndex >= players.size()) {
+            throw new IllegalArgumentException("Некорректный индекс атакующего");
+        }
+
+        if (attackerIndex == defenderIndex) {
+            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
+        }
+
         this.attackerIndex = attackerIndex;
     }
 
@@ -105,6 +132,15 @@ public class GameState {
      * @param defenderIndex индекс защищающегося игрока
      */
     public void setDefenderIndex(int defenderIndex) {
+
+        if (defenderIndex < 0 || defenderIndex >= players.size()) {
+            throw new IllegalArgumentException("Некорректный индекс защитника");
+        }
+
+        if (defenderIndex == attackerIndex) {
+            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
+        }
+
         this.defenderIndex = defenderIndex;
     }
 
@@ -123,6 +159,11 @@ public class GameState {
      * @param maxAttacks максимальное количество атак
      */
     public void setMaxAttacks(int maxAttacks) {
+
+        if (maxAttacks <= 0) {
+            throw new IllegalArgumentException("Максимальное количество атак должно быть положительным");
+        }
+
         this.maxAttacks = maxAttacks;
     }
 
@@ -150,6 +191,11 @@ public class GameState {
      * @param attack новая атака
      */
     public void addAttack(Attack attack) {
+
+        if (attack == null) {
+            throw new IllegalArgumentException("Атака не может быть null");
+        }
+
         attacks.add(attack);
     }
 

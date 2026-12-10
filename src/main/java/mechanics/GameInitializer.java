@@ -57,6 +57,10 @@ public class GameInitializer {
      */
     public void dealCards(List<Player> players, Deck deck) {
 
+        if (players == null || deck == null || players.stream().anyMatch(player -> player == null)) {
+            throw new IllegalArgumentException("Игроки и колода не могут быть null или содержать null");
+        }
+
         for (int i = 0; i < 6; i++) {
             for (Player player : players) {
                 player.addCard(deck.takeTopCard());
@@ -71,6 +75,11 @@ public class GameInitializer {
      * @return козырная масть
      */
     public Suit determineTrumpSuit(Deck deck) {
+
+        if (deck == null || deck.size() == 0) {
+            throw new IllegalArgumentException("Колода не может быть null или пустой");
+        }
+
         Card trumpCard = deck.peekBottomCard();
         return trumpCard.suit();
     }
@@ -104,6 +113,10 @@ public class GameInitializer {
      * @return индекс первого атакующего
      */
     public int determineFirstAttacker(List<Player> players, Suit trumpSuit) {
+
+        if (players == null || trumpSuit == null) {
+            throw new IllegalArgumentException("Игроки и козырная масть не могут быть null");
+        }
 
         int firstAttackerIndex = 0;
         int minTrumpValue = Integer.MAX_VALUE;

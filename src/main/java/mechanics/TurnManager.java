@@ -50,13 +50,11 @@ public class TurnManager {
         int currentIndex = state.getDefenderIndex();
         int nextPlayer = nextPlayerIndex(currentIndex);
 
-        if (!defenderTookCards) {
-
+        if (!defenderTookCards && !gameFinisher.isPlayerOut(state.getPlayers().get(currentIndex))) {
             state.setAttackerIndex(currentIndex);
             state.setDefenderIndex(nextPlayer);
 
         } else {
-
             state.setAttackerIndex(nextPlayer);
             state.setDefenderIndex(nextPlayerIndex(nextPlayer));
         }

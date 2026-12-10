@@ -42,7 +42,7 @@ public class GameFinisher {
             }
         }
 
-        return playersInGame == 1;
+        return playersInGame <= 1;
     }
 
     /**
