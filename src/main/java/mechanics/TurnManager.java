@@ -1,13 +1,18 @@
 package mechanics;
 
 import model.GameState;
+import model.Player;
+
+import java.util.List;
 
 public class TurnManager {
 
     private final GameState state;
+    private final GameFinisher gameFinisher;
 
     public TurnManager(GameState state) {
         this.state = state;
+        this.gameFinisher = new GameFinisher(state);
     }
 
     /**
@@ -17,7 +22,17 @@ public class TurnManager {
      * @return индекс следующего игрока
      */
     public int nextPlayerIndex(int currentIndex) {
-        return (currentIndex + 1) % state.getPlayers().size();
+        List<Player> players = state.getPlayers();
+
+        for (int i = 0; i < players.size(); i++) {
+            currentIndex = (currentIndex + 1) % players.size();
+
+            if (!gameFinisher.isPlayerOut(players.get(currentIndex))) {
+                return currentIndex;
+            }
+        }
+
+        throw new IllegalStateException("Не осталось активных игроков");
     }
 
     /**
@@ -27,6 +42,10 @@ public class TurnManager {
      *                          false, если отбился
      */
     public void updateRoles(boolean defenderTookCards) {
+
+        if (gameFinisher.isGameOver()) {
+            return;
+        }
 
         int currentIndex = state.getDefenderIndex();
         int nextPlayer = nextPlayerIndex(currentIndex);

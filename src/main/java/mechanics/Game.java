@@ -20,12 +20,19 @@ public class Game {
         this.gameFinisher = new GameFinisher(state);
     }
 
+    private void checkGameNotOver() {
+        if (gameFinisher.isGameOver()) {
+            throw new IllegalStateException("Игра уже закончилась");
+        }
+    }
     /**
      * Позволяет совершить атаку
      *
      * @param card карта, которой атакуют
      */
     public void attack(Card card) {
+        checkGameNotOver();
+
         Player attacker = state.getPlayers().get(state.getAttackerIndex());
 
         if (!moveValidator.hasCard(attacker, card)) {
@@ -44,6 +51,8 @@ public class Game {
      * @param card карта, которой отбиваются
      */
     public void defend(Card card) {
+        checkGameNotOver();
+
         Attack targetAttack = null;
 
         Player defender = state.getPlayers().get(state.getDefenderIndex());
@@ -78,6 +87,8 @@ public class Game {
      * @param card карту, которую хотят подкинуть
      */
     public void throwCard(Card card) {
+        checkGameNotOver();
+
         Player attacker = state.getPlayers().get(state.getAttackerIndex());
 
         if (!moveValidator.hasCard(attacker, card)) {
@@ -157,6 +168,10 @@ public class Game {
 
         drawCards();
         turnManager.updateRoles(defenderTookCards);
+
+        if (gameFinisher.isGameOver()) {
+            return;
+        }
 
         Player defender = state.getPlayers().get(state.getDefenderIndex());
         state.setMaxAttacks(defender.getHand().size());
