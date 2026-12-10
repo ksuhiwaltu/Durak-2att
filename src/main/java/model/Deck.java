@@ -5,6 +5,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Представляет колоду из 36 игральных карт
+ * Поддерживает перемешивание, извлечение и просмотр карт
+ */
 public class Deck {
 
     private final List<Card> cards = new ArrayList<>();

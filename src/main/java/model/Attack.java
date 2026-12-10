@@ -1,5 +1,9 @@
 package model;
 
+/**
+ * Представляет атаку в игре, состоящую из атакующей
+ * карты и, при наличии, защищающей карты
+ */
 public class Attack {
     private final Card attackingCard;
     private Card defendingCard;
