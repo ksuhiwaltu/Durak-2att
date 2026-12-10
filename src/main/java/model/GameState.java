@@ -13,6 +13,7 @@ public class GameState {
     private int attackerIndex;
     private int defenderIndex;
     private int maxAttacks;
+    private boolean transferred;
 
     public GameState(List<Player> players, Deck deck, Suit trumpSuit, int attackerIndex, int defenderIndex, int maxAttacks) {
         this.players = new ArrayList<>(players);
@@ -23,6 +24,7 @@ public class GameState {
         this.attackerIndex = attackerIndex;
         this.defenderIndex = defenderIndex;
         this.maxAttacks = maxAttacks;
+
     }
 
     /**
@@ -122,6 +124,24 @@ public class GameState {
      */
     public void setMaxAttacks(int maxAttacks) {
         this.maxAttacks = maxAttacks;
+    }
+
+    /**
+     * Проверяет, был ли выполнен перевод в текущем раунде
+     *
+     * @return true, если ход был переведён
+     */
+    public boolean isTransferred() {
+        return transferred;
+    }
+
+    /**
+     * Устанавливает признак перевода в текущем раунде
+     *
+     * @param transferred true, если перевод выполнен
+     */
+    public void setTransferred(boolean transferred) {
+        this.transferred = transferred;
     }
 
     /**

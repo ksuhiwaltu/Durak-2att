@@ -80,4 +80,20 @@ public class MoveValidator {
         }
         return false;
     }
+
+    /**
+     * Проверяет, можно ли перевести ход выбранной картой
+     *
+     * @param card карта для перевода
+     * @param attacks карты на столе
+     * @return true, если достоинство карты совпадает с одной из карт на столе
+     */
+    public boolean canTransferCard(Card card, List<Attack> attacks) {
+
+        if (card == null || attacks == null || attacks.isEmpty()) {
+            return false;
+        }
+
+        return attacks.stream().anyMatch(attack -> attack.getAttackingCard().rank() == card.rank());
+    }
 }

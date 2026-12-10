@@ -147,9 +147,61 @@ public class Game {
         }
 
         player.removeCard(card);
+        state.addAttack(new Attack(card));
+    }
 
-        Attack attack = new Attack(card);
-        state.addAttack(attack);
+    /**
+     * Переводит ход следующему игроку
+     *
+     * @param card карта, которой выполняется перевод
+     */
+    public void transferAttack(Card card) {
+        checkGameNotOver();
+
+        if (card == null) {
+            throw new IllegalArgumentException("Карта не может быть null");
+        }
+
+        List<Attack> attacks = state.getAttacks();
+
+        if (attacks.isEmpty()) {
+            throw new IllegalStateException("На столе нет атак для перевода");
+        }
+
+        if (allAttacksDefended()) {
+            throw new IllegalStateException("Все атаки уже отбиты");
+        }
+
+        Player defender = state.getPlayers().get(state.getDefenderIndex());
+
+        if (attacks.stream().anyMatch(Attack::isDefended)) {
+            throw new IllegalStateException("Защитник уже начал отбиваться");
+        }
+
+        if (!moveValidator.hasCard(defender, card)) {
+            throw new IllegalArgumentException("У защитника нет такой карты");
+        }
+
+        if (!moveValidator.canTransferCard(card, attacks)) {
+            throw new IllegalArgumentException("Этой картой нельзя перевести ход");
+        }
+
+        int nextDefenderIndex = turnManager.nextPlayerIndex(state.getDefenderIndex());
+
+        Player nextDefender = state.getPlayers().get(nextDefenderIndex);
+
+        if (nextDefender.getHand().size() < attacks.size() + 1) {
+            throw new IllegalStateException("Следующий игрок не может принять перевод");
+        }
+
+        defender.removeCard(card);
+        state.addAttack(new Attack(card));
+
+        state.setAttackerIndex(state.getDefenderIndex());
+        state.setDefenderIndex(nextDefenderIndex);
+        state.setMaxAttacks(nextDefender.getHand().size());
+
+        state.setTransferred(true);
     }
 
     /**
@@ -216,7 +268,17 @@ public class Game {
         }
 
         drawCards();
-        turnManager.updateRoles(defenderTookCards);
+
+        if (state.isTransferred()) {
+            if (defenderTookCards) {
+                turnManager.updateRoles(true);
+            }
+
+            state.setTransferred(false);
+
+        } else {
+            turnManager.updateRoles(defenderTookCards);
+        }
 
         if (gameFinisher.isGameOver()) {
             return;
