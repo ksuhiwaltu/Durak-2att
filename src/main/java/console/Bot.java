@@ -3,6 +3,10 @@ package console;
 import mechanics.MoveValidator;
 import model.Card;
 import model.Player;
+import model.Attack;
+
+import java.util.List;
+
 
 /**
  * Представляет простого игрового бота, который выбирает карты
@@ -48,5 +52,35 @@ public class Bot {
         return attacker.getHand().get(0);
     }
 
+    /**
+     * Выбирает карту для перевода хода
+     *
+     * @param defender игрок, который хочет перевести ход
+     * @param attacks список атакующих карт на столе
+     * @return карта для перевода или null
+     */
+    public Card chooseCardToTransfer(Player defender, List<Attack> attacks) {
+        for (Card card : defender.getHand()) {
+            if (moveValidator.canTransferCard(card, attacks)) {
+                return card;
+            }
+        }
+        return null;
+    }
 
+    /**
+     * Выбирает карту для подкидывания
+     *
+     * @param player игрок, который хочет подкинуть карту
+     * @param attacks список атак и защит на столе
+     * @return карта для подкидывания или null
+     */
+    public Card chooseCardToThrow(Player player, List<Attack> attacks) {
+        for (Card card : player.getHand()) {
+            if (moveValidator.canThrowCard(card, attacks)) {
+                return card;
+            }
+        }
+        return null;
+    }
 }

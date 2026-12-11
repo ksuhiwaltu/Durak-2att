@@ -207,8 +207,7 @@ public class Game {
         defender.removeCard(card);
         state.addAttack(new Attack(card));
 
-        state.setAttackerIndex(state.getDefenderIndex());
-        state.setDefenderIndex(nextDefenderIndex);
+        state.setRoles(state.getDefenderIndex(), nextDefenderIndex);
         state.setMaxAttacks(nextDefender.getHand().size());
 
         state.setTransferred(true);
