@@ -34,6 +34,7 @@ public class Main {
 
         int printedEvents = 0;
 
+        gameLoop:
         while (!game.isGameOver()) {
 
             Player attacker = state.getPlayers().get(state.getAttackerIndex());
@@ -48,10 +49,18 @@ public class Main {
 
             game.attack(attackingCard);
 
+            if (game.isGameOver()) {
+                break gameLoop;
+            }
+
             Card transferCard = bot.chooseCardToTransfer(defender, state.getAttacks());
 
             if (transferCard != null) {
                 game.transferAttack(transferCard);
+
+                if (game.isGameOver()) {
+                    break gameLoop;
+                }
             }
 
             Player currentDefender = state.getPlayers().get(state.getDefenderIndex());
@@ -75,6 +84,10 @@ public class Main {
 
                 game.defend(defendingCard);
 
+                if (game.isGameOver()) {
+                    break gameLoop;
+                }
+
                 for (Player player : state.getPlayers()) {
 
                     if (player == currentDefender) {
@@ -89,9 +102,15 @@ public class Main {
 
                     if (cardToThrow != null) {
                         game.throwCard(player, cardToThrow);
+
+                        if (game.isGameOver()) {
+                            break gameLoop;
+                        }
                     }
                 }
             }
+
+
 
             game.completeRound(defenderTookCards);
 
@@ -100,6 +119,13 @@ public class Main {
             printer.printEvents(events.subList(printedEvents, events.size()));
 
             printedEvents = events.size();
+        }
+
+        List<GameEvent> events = game.getEvents();
+        printer.printEvents(events.subList(printedEvents, events.size()));
+
+        if (game.isGameOver()) {
+            System.out.println("Проигравший: " + game.getLoser().getName());
         }
     }
 }
