@@ -210,8 +210,6 @@ public class Game {
         state.setRoles(state.getDefenderIndex(), nextDefenderIndex);
         state.setMaxAttacks(nextDefender.getHand().size());
 
-        state.setTransferred(true);
-
         events.add(new GameEvent(GameEventType.TRANSFER, defender, card));
     }
 
@@ -285,7 +283,6 @@ public class Game {
         }
 
         turnManager.updateRoles(defenderTookCards);
-        state.setTransferred(false);
 
         drawCards();
 
@@ -297,23 +294,13 @@ public class Game {
         }
 
         if (gameFinisher.isGameOver()) {
-            Player loser = state.getPlayers().stream().filter(player -> !player.getHand().isEmpty()).findFirst().orElse(null);
+            Player loser = getLoser();
 
             events.add(new GameEvent(GameEventType.GAME_OVER, loser, null));
             return;
         }
 
         state.setMaxAttacks(state.getPlayers().get(state.getDefenderIndex()).getHand().size());
-    }
-
-    /**
-     * Проверяет, выбыл ли игрок из игры
-     *
-     * @param player игрок для проверки
-     * @return true, если игрок выбыл
-     */
-    public boolean isPlayerOut(Player player) {
-        return gameFinisher.isPlayerOut(player);
     }
 
     /**

@@ -17,7 +17,6 @@ public class GameState {
     private int attackerIndex;
     private int defenderIndex;
     private int maxAttacks;
-    private boolean transferred;
 
     public GameState(List<Player> players, Deck deck, Suit trumpSuit, int attackerIndex, int defenderIndex, int maxAttacks) {
 
@@ -45,8 +44,6 @@ public class GameState {
         this.attackerIndex = attackerIndex;
         this.defenderIndex = defenderIndex;
         this.maxAttacks = maxAttacks;
-
-
     }
 
     /**
@@ -104,48 +101,12 @@ public class GameState {
     }
 
     /**
-     * Устанавливает атакующего
-     *
-     * @param attackerIndex индекс атакующего
-     */
-    public void setAttackerIndex(int attackerIndex) {
-
-        if (attackerIndex < 0 || attackerIndex >= players.size()) {
-            throw new IllegalArgumentException("Некорректный индекс атакующего");
-        }
-
-        if (attackerIndex == defenderIndex) {
-            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
-        }
-
-        this.attackerIndex = attackerIndex;
-    }
-
-    /**
      * Возвращает индекс защищающегося игрока
      *
      * @return индекс защищающегося игрока
      */
     public int getDefenderIndex() {
         return defenderIndex;
-    }
-
-    /**
-     * Устанавливает индекс защищающегося игрока
-     *
-     * @param defenderIndex индекс защищающегося игрока
-     */
-    public void setDefenderIndex(int defenderIndex) {
-
-        if (defenderIndex < 0 || defenderIndex >= players.size()) {
-            throw new IllegalArgumentException("Некорректный индекс защитника");
-        }
-
-        if (defenderIndex == attackerIndex) {
-            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
-        }
-
-        this.defenderIndex = defenderIndex;
     }
 
     /**
@@ -169,24 +130,6 @@ public class GameState {
         }
 
         this.maxAttacks = maxAttacks;
-    }
-
-    /**
-     * Проверяет, был ли выполнен перевод в текущем раунде
-     *
-     * @return true, если ход был переведён
-     */
-    public boolean isTransferred() {
-        return transferred;
-    }
-
-    /**
-     * Устанавливает признак перевода в текущем раунде
-     *
-     * @param transferred true, если перевод выполнен
-     */
-    public void setTransferred(boolean transferred) {
-        this.transferred = transferred;
     }
 
     /**
