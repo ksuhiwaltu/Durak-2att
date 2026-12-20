@@ -25,6 +25,19 @@ public class Deck {
     }
 
     /**
+     * Восстанавливает колоду из сохраненного списка карт
+     *
+     * @param cards список оставшихся карт в колоде
+     */
+    public Deck(List<Card> cards) {
+        if (cards == null || cards.stream().anyMatch(card -> card == null)) {
+            throw new IllegalArgumentException("Некорректный список карт");
+        }
+
+        this.cards.addAll(cards);
+    }
+
+    /**
      * Возвращает количество карт в колоде.
      *
      * @return количество карт в колоде
@@ -74,5 +87,14 @@ public class Deck {
         }
 
         return cards.get(0);
+    }
+
+    /**
+     * Возвращает оставшиеся карты колоды в текущем порядке
+     *
+     * @return копия списка карт
+     */
+    public List<Card> getCards() {
+        return List.copyOf(cards);
     }
 }

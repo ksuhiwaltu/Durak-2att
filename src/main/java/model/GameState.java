@@ -17,8 +17,14 @@ public class GameState {
     private int attackerIndex;
     private int defenderIndex;
     private int maxAttacks;
+    private boolean transferred;
 
-    public GameState(List<Player> players, Deck deck, Suit trumpSuit, int attackerIndex, int defenderIndex, int maxAttacks) {
+    public GameState(List<Player> players,
+                     Deck deck,
+                     Suit trumpSuit,
+                     int attackerIndex,
+                     int defenderIndex,
+                     int maxAttacks) {
 
         if (players == null || deck == null || trumpSuit == null) {
             throw new IllegalArgumentException("Игроки, колода и козырь не могут быть null");
@@ -44,6 +50,44 @@ public class GameState {
         this.attackerIndex = attackerIndex;
         this.defenderIndex = defenderIndex;
         this.maxAttacks = maxAttacks;
+
+
+    }
+
+    /**
+     *  Восстанавливает полное сохраненное состояние игры
+     *
+     * @param players список игроков
+     * @param deck колода
+     * @param trumpSuit козырная масть
+     * @param attackerIndex индекс атакующего
+     * @param defenderIndex индекс защитника
+     * @param maxAttacks максимальное количество атак
+     * @param attacks атаки на столе
+     * @param discardPile сброшенные карты
+     * @param transferred признак перевода
+     */
+    public GameState(
+            List<Player> players,
+            Deck deck,
+            Suit trumpSuit,
+            int attackerIndex,
+            int defenderIndex,
+            int maxAttacks,
+            List<Attack> attacks,
+            List<Card> discardPile,
+            boolean transferred) {
+
+        this(players, deck, trumpSuit, attackerIndex, defenderIndex, maxAttacks);
+
+        if (attacks == null || discardPile == null || attacks.stream().anyMatch(attack -> attack == null)
+                || discardPile.stream().anyMatch(card -> card == null)) {
+            throw new IllegalArgumentException("Некорректное состояние игры");
+        }
+
+        this.attacks.addAll(attacks);
+        this.discardPile.addAll(discardPile);
+        this.transferred = transferred;
     }
 
     /**
@@ -101,12 +145,48 @@ public class GameState {
     }
 
     /**
+     * Устанавливает атакующего
+     *
+     * @param attackerIndex индекс атакующего
+     */
+    public void setAttackerIndex(int attackerIndex) {
+
+        if (attackerIndex < 0 || attackerIndex >= players.size()) {
+            throw new IllegalArgumentException("Некорректный индекс атакующего");
+        }
+
+        if (attackerIndex == defenderIndex) {
+            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
+        }
+
+        this.attackerIndex = attackerIndex;
+    }
+
+    /**
      * Возвращает индекс защищающегося игрока
      *
      * @return индекс защищающегося игрока
      */
     public int getDefenderIndex() {
         return defenderIndex;
+    }
+
+    /**
+     * Устанавливает индекс защищающегося игрока
+     *
+     * @param defenderIndex индекс защищающегося игрока
+     */
+    public void setDefenderIndex(int defenderIndex) {
+
+        if (defenderIndex < 0 || defenderIndex >= players.size()) {
+            throw new IllegalArgumentException("Некорректный индекс защитника");
+        }
+
+        if (defenderIndex == attackerIndex) {
+            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
+        }
+
+        this.defenderIndex = defenderIndex;
     }
 
     /**
@@ -130,6 +210,24 @@ public class GameState {
         }
 
         this.maxAttacks = maxAttacks;
+    }
+
+    /**
+     * Проверяет, был ли выполнен перевод в текущем раунде
+     *
+     * @return true, если ход был переведён
+     */
+    public boolean isTransferred() {
+        return transferred;
+    }
+
+    /**
+     * Устанавливает признак перевода в текущем раунде
+     *
+     * @param transferred true, если перевод выполнен
+     */
+    public void setTransferred(boolean transferred) {
+        this.transferred = transferred;
     }
 
     /**
