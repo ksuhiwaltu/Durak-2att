@@ -17,7 +17,6 @@ public class GameState {
     private int attackerIndex;
     private int defenderIndex;
     private int maxAttacks;
-    private boolean transferred;
 
     public GameState(List<Player> players,
                      Deck deck,
@@ -65,7 +64,6 @@ public class GameState {
      * @param maxAttacks максимальное количество атак
      * @param attacks атаки на столе
      * @param discardPile сброшенные карты
-     * @param transferred признак перевода
      */
     public GameState(
             List<Player> players,
@@ -75,8 +73,7 @@ public class GameState {
             int defenderIndex,
             int maxAttacks,
             List<Attack> attacks,
-            List<Card> discardPile,
-            boolean transferred) {
+            List<Card> discardPile) {
 
         this(players, deck, trumpSuit, attackerIndex, defenderIndex, maxAttacks);
 
@@ -87,7 +84,6 @@ public class GameState {
 
         this.attacks.addAll(attacks);
         this.discardPile.addAll(discardPile);
-        this.transferred = transferred;
     }
 
     /**
@@ -145,24 +141,6 @@ public class GameState {
     }
 
     /**
-     * Устанавливает атакующего
-     *
-     * @param attackerIndex индекс атакующего
-     */
-    public void setAttackerIndex(int attackerIndex) {
-
-        if (attackerIndex < 0 || attackerIndex >= players.size()) {
-            throw new IllegalArgumentException("Некорректный индекс атакующего");
-        }
-
-        if (attackerIndex == defenderIndex) {
-            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
-        }
-
-        this.attackerIndex = attackerIndex;
-    }
-
-    /**
      * Возвращает индекс защищающегося игрока
      *
      * @return индекс защищающегося игрока
@@ -171,23 +149,6 @@ public class GameState {
         return defenderIndex;
     }
 
-    /**
-     * Устанавливает индекс защищающегося игрока
-     *
-     * @param defenderIndex индекс защищающегося игрока
-     */
-    public void setDefenderIndex(int defenderIndex) {
-
-        if (defenderIndex < 0 || defenderIndex >= players.size()) {
-            throw new IllegalArgumentException("Некорректный индекс защитника");
-        }
-
-        if (defenderIndex == attackerIndex) {
-            throw new IllegalArgumentException("Атакующий и защитник не могут совпадать");
-        }
-
-        this.defenderIndex = defenderIndex;
-    }
 
     /**
      * Возвращает максимальное количество атак в текущем раунде
@@ -210,24 +171,6 @@ public class GameState {
         }
 
         this.maxAttacks = maxAttacks;
-    }
-
-    /**
-     * Проверяет, был ли выполнен перевод в текущем раунде
-     *
-     * @return true, если ход был переведён
-     */
-    public boolean isTransferred() {
-        return transferred;
-    }
-
-    /**
-     * Устанавливает признак перевода в текущем раунде
-     *
-     * @param transferred true, если перевод выполнен
-     */
-    public void setTransferred(boolean transferred) {
-        this.transferred = transferred;
     }
 
     /**

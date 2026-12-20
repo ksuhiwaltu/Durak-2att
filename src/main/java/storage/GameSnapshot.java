@@ -5,17 +5,7 @@ import model.*;
 import java.util.List;
 
 /**
- * Снимок текущего состояния игры
- *
- * @param players игроки
- * @param deck колода
- * @param trumpSuit козырная карта
- * @param attacks атаки
- * @param discardPile стопка сброса
- * @param attackerIndex
- * @param defenderIndex
- * @param maxAttacks максимальное количество атак
- * @param transferred возможен ли перевод
+ * Снимок текущего состояния игры.
  */
 public record GameSnapshot(
         List<PlayerSnapshot> players,
@@ -25,10 +15,8 @@ public record GameSnapshot(
         List<Card> discardPile,
         int attackerIndex,
         int defenderIndex,
-        int maxAttacks,
-        boolean transferred
+        int maxAttacks
 ) {
-
     public GameSnapshot {
         players = List.copyOf(players);
         deck = List.copyOf(deck);
@@ -37,34 +25,45 @@ public record GameSnapshot(
     }
 
     /**
-     *  Создает снимок текущего состояния игры
+     * Создает снимок текущего состояния игры.
      *
      * @param state состояние игры
      * @return снимок состояния
      */
     public static GameSnapshot fromState(GameState state) {
         return new GameSnapshot(
-                state.getPlayers().stream().map(PlayerSnapshot::fromPlayer).toList(),
+                state.getPlayers().stream()
+                        .map(PlayerSnapshot::fromPlayer)
+                        .toList(),
 
                 state.getDeck().getCards(),
+
                 state.getTrumpSuit(),
 
-                state.getAttacks().stream().map(AttackSnapshot::fromAttack).toList(),
+                state.getAttacks().stream()
+                        .map(AttackSnapshot::fromAttack)
+                        .toList(),
 
                 state.getDiscardPile(),
                 state.getAttackerIndex(),
                 state.getDefenderIndex(),
-                state.getMaxAttacks(),
-                state.isTransferred()
+                state.getMaxAttacks()
         );
     }
 
+    /**
+     * Восстанавливает состояние игры из снимка.
+     *
+     * @return восстановленное состояние игры
+     */
     public GameState toState() {
         List<Player> restoredPlayers = players.stream()
                 .map(PlayerSnapshot::toPlayer)
                 .toList();
 
-        List<Attack> restoredAttacks = attacks.stream().map(AttackSnapshot::toAttack).toList();
+        List<Attack> restoredAttacks = attacks.stream()
+                .map(AttackSnapshot::toAttack)
+                .toList();
 
         Deck restoredDeck = new Deck(deck);
 
@@ -76,8 +75,7 @@ public record GameSnapshot(
                 defenderIndex,
                 maxAttacks,
                 restoredAttacks,
-                discardPile,
-                transferred
+                discardPile
         );
     }
 }
