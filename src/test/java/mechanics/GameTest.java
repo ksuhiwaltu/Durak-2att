@@ -1,6 +1,8 @@
 package mechanics;
 
-import console.Bot;
+import bots.BotStrategy;
+import bots.TransferBot;
+import bots.ClassicBot;
 import model.*;
 import org.junit.jupiter.api.Test;
 
@@ -146,7 +148,8 @@ public class GameTest {
         GameState state = initializer.initialize(players);
         Game game = new Game(state);
 
-        Bot bot = new Bot(new MoveValidator(state));
+        MoveValidator moveValidator = new MoveValidator(state);
+        BotStrategy bot = new TransferBot(moveValidator);
 
         while (!game.isGameOver()) {
             Player attacker = state.getPlayers().get(state.getAttackerIndex());
@@ -155,16 +158,64 @@ public class GameTest {
             Card attackingCard = bot.chooseCardToAttack(attacker);
             game.attack(attackingCard);
 
+            if (game.isGameOver()) {
+                break;
+            }
+
             Card defendingCard = bot.chooseCardToDefend(defender, attackingCard);
 
             if (defendingCard == null) {
                 game.completeRound(true);
             } else {
                 game.defend(defendingCard);
+
+                if (game.isGameOver()) {
+                    break;
+                }
+
                 game.completeRound(false);
             }
         }
 
         assertTrue(game.isGameOver());
+        assertNotNull(game.getLoser());
+    }
+
+    @Test
+    void classicBotDoesNotTransfer() {
+        Card attackingCard = new Card(Suit.HEARTS, Rank.SEVEN);
+        Card transferCard = new Card(Suit.DIAMONDS, Rank.SEVEN);
+
+        Player attacker = new Player("Игрок 1", List.of(attackingCard));
+        Player defender = new Player("Игрок 2", List.of(transferCard));
+
+        GameState state = new GameState(List.of(attacker, defender), new Deck(), Suit.SPADES, 0, 1, 1);
+
+        state.addAttack(new Attack(attackingCard));
+
+        MoveValidator validator = new MoveValidator(state);
+        BotStrategy bot = new ClassicBot(validator);
+
+        assertNull(bot.chooseCardToTransfer(defender, state.getAttacks()));
+    }
+
+    @Test
+    void transferBotChoosesTransferCard() {
+        Card attackingCard = new Card(Suit.HEARTS, Rank.SEVEN);
+        Card transferCard = new Card(Suit.DIAMONDS, Rank.SEVEN);
+
+        Player attacker = new Player("Игрок 1", List.of(attackingCard));
+        Player defender = new Player("Игрок 2", List.of(transferCard));
+
+        Player nextDefender = new Player("Игрок 3", List.of(new Card(Suit.HEARTS, Rank.EIGHT), new Card(Suit.SPADES, Rank.SIX)));
+
+        GameState state = new GameState(List.of(attacker, defender, nextDefender), new Deck(), Suit.SPADES, 0, 1, 1);
+
+        state.addAttack(new Attack(attackingCard));
+
+        MoveValidator validator = new MoveValidator(state);
+        BotStrategy bot = new TransferBot(validator);
+
+        assertEquals(transferCard, bot.chooseCardToTransfer(defender, state.getAttacks()));
     }
 }
