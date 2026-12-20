@@ -9,6 +9,8 @@ import model.Attack;
 import model.Card;
 import model.GameState;
 import model.Player;
+import bots.BotStrategy;
+import bots.TransferBot;
 
 import java.util.List;
 import java.util.Random;
@@ -29,7 +31,7 @@ public class Main {
         Game game = new Game(state);
 
         MoveValidator moveValidator = new MoveValidator(state);
-        Bot bot = new Bot(moveValidator);
+        BotStrategy bot = new TransferBot(moveValidator);
         GameLogPrinter printer = new GameLogPrinter();
 
         int printedEvents = 0;
