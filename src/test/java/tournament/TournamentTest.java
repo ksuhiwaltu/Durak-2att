@@ -86,4 +86,82 @@ public class TournamentTest {
                         42
                 ));
     }
+
+    @Test
+    @Timeout(15)
+    void parallelTournamentPlaysCorrectNumberOfGames() {
+        Tournament tournament = new Tournament();
+
+        TournamentResult result = tournament.runParallel(
+                BotType.CLASSIC,
+                BotType.SMART_TRANSFER,
+                20,
+                42,
+                4
+        );
+
+        assertEquals(20, result.totalGames());
+        assertEquals(20, result.firstWins() + result.secondWins());
+    }
+
+    @Test
+    @Timeout(30)
+    void sequentialAndParallelResultsAreEqual() {
+        Tournament tournament = new Tournament();
+
+        TournamentResult sequential = tournament.runSequential(
+                BotType.CLASSIC,
+                BotType.SMART_TRANSFER,
+                100,
+                42
+        );
+
+        TournamentResult parallel = tournament.runParallel(
+                BotType.CLASSIC,
+                BotType.SMART_TRANSFER,
+                100,
+                42,
+                4
+        );
+
+        assertEquals(sequential, parallel);
+    }
+
+    @Test
+    @Timeout(30)
+    void differentThreadCountsProduceSameResult() {
+        Tournament tournament = new Tournament();
+
+        TournamentResult result1 = tournament.runParallel(
+                BotType.TRANSFER,
+                BotType.SMART_TRANSFER,
+                20,
+                42,
+                2
+        );
+
+        TournamentResult result2 = tournament.runParallel(
+                BotType.TRANSFER,
+                BotType.SMART_TRANSFER,
+                20,
+                42,
+                4
+        );
+
+        assertEquals(result1, result2);
+    }
+
+    @Test
+    void invalidThreadCountThrowsException() {
+        Tournament tournament = new Tournament();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> tournament.runParallel(
+                        BotType.CLASSIC,
+                        BotType.SMART_TRANSFER,
+                        20,
+                        42,
+                        0
+                ));
+    }
 }

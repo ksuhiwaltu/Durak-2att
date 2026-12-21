@@ -8,6 +8,8 @@ import simulation.GameRunner;
 
 import java.util.List;
 import java.util.Random;
+import java.util.ArrayList;
+import java.util.concurrent.*;
 
 /**
  * Организует проведение турниров между стратегиями ботов.
@@ -94,5 +96,87 @@ public class Tournament {
         }
 
         return new TournamentResult(firstBot, secondBot, firstWins, secondWins);
+    }
+
+    /**
+     * Проводит турнир между двумя ботами в несколько потоков
+     *
+     * @param firstBot тип первого бота
+     * @param secondBot тип второго бота
+     * @param gamesCount количество партий
+     * @param seed начальное значение генератора случайных чисел
+     * @param threadCount количество потоков
+     * @return результаты турнира
+     */
+    public TournamentResult runParallel(BotType firstBot,
+                                        BotType secondBot,
+                                        int gamesCount,
+                                        long seed,
+                                        int threadCount) {
+
+        if (firstBot == null || secondBot == null) {
+            throw new IllegalArgumentException("Типы ботов не могут быть null");
+        }
+
+        if (gamesCount <= 0 || gamesCount % 2 != 0) {
+            throw new IllegalArgumentException("Количество партий должно быть положительным и четным");
+        }
+
+        if (threadCount <= 0) {
+            throw new IllegalArgumentException("Количество потоков должно быть положительным");
+        }
+
+        Random random = new Random(seed);
+
+        ExecutorService executor = Executors.newFixedThreadPool(threadCount);
+
+        List<Future<Integer>> results = new ArrayList<>();
+
+        int firstWins = 0;
+
+        try {
+            for (int i = 0; i < gamesCount; i += 2) {
+
+                long gameSeed = random.nextLong();
+
+                Future<Integer> result = executor.submit(() -> {
+
+                    int wins = 0;
+
+                    if (playGame(firstBot, secondBot, gameSeed)) {
+                        wins++;
+                    }
+
+                    if (!playGame(secondBot, firstBot, gameSeed)) {
+                        wins++;
+                    }
+
+                    return wins;
+                });
+
+                results.add(result);
+            }
+
+            for (Future<Integer> result : results) {
+                firstWins += result.get();
+            }
+
+            return new TournamentResult(
+                    firstBot,
+                    secondBot,
+                    firstWins,
+                    gamesCount - firstWins
+            );
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Турнир был прерван", e);
+
+        } catch (ExecutionException e) {
+            throw new IllegalStateException("Ошибка при выполнении партии", e.getCause());
+
+        } finally {
+            executor.shutdownNow();
+        }
     }
 }
