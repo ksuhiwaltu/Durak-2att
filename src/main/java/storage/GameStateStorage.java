@@ -38,4 +38,27 @@ public class GameStateStorage {
 
         return snapshot.toState();
     }
+
+    /**
+     * Сохраняет журнал партии в JSON-файл
+     *
+     * @param journal журнал партии
+     * @param path путь к файлу
+     * @throws IOException при ошибке записи файла
+     */
+    public void saveJournal(GameJournal journal, Path path) throws IOException {
+        objectMapper.writerWithDefaultPrettyPrinter()
+                .writeValue(path.toFile(), journal);
+    }
+
+    /**
+     * Загружает журнал партии из JSON-файла
+     *
+     * @param path путь к файлу
+     * @return восстановленный журнал партии
+     * @throws IOException при ошибке чтения файла
+     */
+    public GameJournal loadJournal(Path path) throws IOException {
+        return objectMapper.readValue(path.toFile(), GameJournal.class);
+    }
 }
